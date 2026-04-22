@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo de Damas Deluxe</title>
+    <style>
+        :root {
+            --bg-color: #2c3e50;
+            --board-light: #ecf0f1;
+            --board-dark: #8b4513;
+            --player-white: #ffffff;
+            --player-black: #333333;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            overflow: hidden;
+            color: white;
+        }
+
+        h1 { margin: 10px 0; font-weight: 300; }
+
+        /* Tabuleiro */
+        #game-container {
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 10px solid #5d2e0a;
+            border-radius: 5px;
+        }
+
+        #board {
+            display: grid;
+            grid-template-columns: repeat(8, 60px);
+            grid-template-rows: repeat(8, 60px);
+            background-color: var(--board-light);
+        }
+
+        .square {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .dark { background-color: var(--board-dark); }
+
+        /* Peças */
+        .piece {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: inset 0 -4px 6px rgba(0,0,0,0.4), 0 4px 6px rgba(0,0,0,0.3);
+            transition: transform 0.2s;
+        }
+
+        .piece.white { background: radial-gradient(circle, #fff, #ccc); }
+        .piece.black { background: radial-gradient(circle, #444, #000); }
+        .piece.king { border: 4px solid gold; }
+
+        /* Marca d'água */
+        .watermark {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.2);
+            pointer-events: none; /* Não interfere no clique */
+            user-select: none;
+        }
+
+        /* Menu */
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 20px;
+            background: #e67e22;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover { background: #d35400; }
+    </style>
+</head>
+<body>
+
+    <h1>Damas Real</h1>
+
+    <div id="game-container">
+        <div id="board"></div>
+        <div class="watermark">JOGO DE DAMAS V1.0</div>
+    </div>
+
+    <div class="controls">
+        <button onclick="resetGame()">Novo Jogo</button>
+        <span id="turn-indicator">Vez das Brancas</span>
+    </div>
+
+    <audio id="bgMusic" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const boardElement = document.getElementById('board');
+        let turn = 'white';
+
+        // Representação do tabuleiro (1: branca, 2: preta, 0: vazio)
+        let gameState = [
+            [0, 2, 0, 2, 0, 2, 0, 2],
+            [2, 0, 2, 0, 2, 0, 2, 0],
+            [0, 2, 0, 2, 0, 2, 0, 2],
+            [0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0],
+            [1, 0, 1, 0, 1, 0, 1, 0],
+            [0, 1, 0, 1, 0, 1, 0, 1],
+            [1, 0, 1, 0, 1, 0, 1, 0]
+        ];
+
+        function createBoard() {
+            boardElement.innerHTML = '';
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    const square = document.createElement('div');
+                    square.classList.add('square');
+                    if ((r + c) % 2 !== 0) square.classList.add('dark');
+                    
+                    if (gameState[r][c] !== 0) {
+                        const piece = document.createElement('div');
+                        piece.classList.add('piece');
+                        piece.classList.add(gameState[r][c] === 1 ? 'white' : 'black');
+                        piece.onclick = () => playSound(); // Efeito sonoro ao clicar
+                        square.appendChild(piece);
+                    }
+                    
+                    boardElement.appendChild(square);
+                }
+            }
+        }
+
+        function playSound() {
+            // Tocar música ao primeiro clique (regras de navegador)
+            document.getElementById('bgMusic').play().catch(() => {});
+        }
+
+        function resetGame() {
+            location.reload();
+        }
+
+        createBoard();
+    </script>
+</body>
+</html>
